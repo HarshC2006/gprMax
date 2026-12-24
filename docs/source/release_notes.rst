@@ -22,6 +22,14 @@ Discrete plane waves
   :math:`M\,\Delta s/v`. Recheck time gates, phase references and superposed
   waves. See :ref:`dpw-launch`. The two-line layered axial source is unchanged.
 
+Sources
+-------
+
+* ``#excitation_file`` now ignores a UTF-8 byte-order mark, which some editors
+  and spreadsheets add. Previously the mark hid a leading ``time`` column, so
+  the waveform was applied on the simulation time axis without an error. Rerun
+  models that used such a file. These files are now always read as UTF-8.
+
 Execution
 ---------
 

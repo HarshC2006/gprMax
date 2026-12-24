@@ -97,6 +97,26 @@ class TestExcitationFile:
         assert [waveform.ID for waveform in stub_grid.waveforms] == ["pulse"]
         assert float(stub_grid.waveforms[0].userfunc(0.0)) == 0.0
 
+    @pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
+    def test_build_uses_time_column_with_or_without_bom(self, stub_grid, tmp_path, encoding):
+        path = tmp_path / "timed.txt"
+        path.write_text("time pulse\n0 0\n2 4\n6 0\n", encoding=encoding)
+
+        ExcitationFile(path).build(stub_grid)
+
+        assert [waveform.ID for waveform in stub_grid.waveforms] == ["pulse"]
+        np.testing.assert_array_equal(stub_grid.waveforms[0].userfunc.x, [0, 2, 6])
+        np.testing.assert_array_equal(stub_grid.waveforms[0].userfunc([1, 2, 4]), [2, 4, 2])
+
+    @pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
+    def test_build_keeps_first_waveform_id_with_or_without_bom(self, stub_grid, tmp_path, encoding):
+        path = tmp_path / "untimed.txt"
+        path.write_text("first second\n0 1\n1 0\n", encoding=encoding)
+
+        ExcitationFile(path).build(stub_grid)
+
+        assert [waveform.ID for waveform in stub_grid.waveforms] == ["first", "second"]
+
     def test_build_rejects_header_data_column_mismatch(self, stub_grid, tmp_path):
         path = tmp_path / "mismatch.txt"
         path.write_text("first second\n0\n1\n", encoding="utf-8")
